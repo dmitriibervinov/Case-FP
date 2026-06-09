@@ -5,16 +5,7 @@ WORKDIR /app
 COPY . .
 
 RUN pip install --upgrade pip
-
-RUN pip install
-fastapi
-uvicorn
-jinja2
-pandas
-numpy
-scikit-learn
-pymorphy3
-joblib
+RUN pip install -r requirements.txt
 
 EXPOSE 7860
 
