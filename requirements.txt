@@ -6,3 +6,4 @@ numpy
 scikit-learn
 pymorphy3
 joblib
+pyarrow
