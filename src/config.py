@@ -10,3 +10,11 @@ TRAIN_DATASET = (
     Path('../data/')
     / 'train.csv'
 )
+
+ROOT_DIR = (
+    Path(__file__)
+    .resolve()
+    .parents[2]
+)
+
+print(ROOT_DIR)
