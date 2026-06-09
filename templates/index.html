@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace Category Classifier</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f5f7fb;
+            font-family: Inter, Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 32px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+
+            background: white;
+
+            border-radius: 20px;
+
+            padding: 40px;
+
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+
+            padding: 14px;
+
+            border: 1px solid #d9d9d9;
+
+            border-radius: 10px;
+
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 160px;
+        }
+
+        button {
+            width: 100%;
+
+            padding: 16px;
+
+            border: none;
+
+            border-radius: 12px;
+
+            background: #2563eb;
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .result {
+            margin-top: 32px;
+
+            display: none;
+
+            padding: 20px;
+
+            border-radius: 12px;
+
+            background: #eef6ff;
+
+            border: 1px solid #cfe2ff;
+        }
+
+        .result-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .category {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>
+        Классификация объявлений
+    </h1>
+
+    <p class="subtitle">
+        Определение категории товара с помощью модели
+        TF-IDF + Linear SVM.
+    </p>
+
+    <form id="predict-form">
+
+        <div class="form-group">
+
+            <label>
+                Заголовок объявления
+            </label>
+
+            <input
+                id="title"
+                type="text"
+                placeholder="Например: iPhone 13 Pro Max 256 GB"
+                required
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label>
+                Описание
+            </label>
+
+            <textarea
+                id="description"
+                placeholder="Введите описание товара..."
+            ></textarea>
+
+        </div>
+
+        <button type="submit">
+            Определить категорию
+        </button>
+
+    </form>
+
+    <div
+        class="loader"
+        id="loader"
+    >
+        Выполняется классификация...
+    </div>
+
+    <div
+        class="result"
+        id="result"
+    >
+
+        <div class="result-title">
+            Предсказанная категория
+        </div>
+
+        <div
+            class="category"
+            id="category"
+        >
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const form =
+        document.getElementById(
+            "predict-form"
+        );
+
+    form.addEventListener(
+        "submit",
+        async (event) => {
+
+            event.preventDefault();
+
+            document
+                .getElementById(
+                    "loader"
+                )
+                .style.display = "block";
+
+            document
+                .getElementById(
+                    "result"
+                )
+                .style.display = "none";
+
+            const response =
+                await fetch(
+                    "/predict",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json",
+                        },
+
+                        body: JSON.stringify(
+                            {
+                                title:
+                                    document.getElementById(
+                                        "title"
+                                    ).value,
+
+                                description:
+                                    document.getElementById(
+                                        "description"
+                                    ).value,
+                            }
+                        ),
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            document
+                .getElementById(
+                    "loader"
+                )
+                .style.display = "none";
+
+            document
+                .getElementById(
+                    "result"
+                )
+                .style.display = "block";
+
+            document
+                .getElementById(
+                    "category"
+                )
+                .textContent =
+                    data.category_name;
+        }
+    );
+
+</script>
+
+</body>
+</html>
